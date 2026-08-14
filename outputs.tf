@@ -6,5 +6,5 @@ output "alb_dns_name" {
 output "rds_endpoint" {
   description = "RDS MySQL endpoint (private, not internet accessible)"
   value       = aws_db_instance.wordpress.address
-  sensitive   = true 
+  sensitive   = true
 }

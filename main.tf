@@ -1,9 +1,9 @@
 terraform {
   backend "s3" {
-    bucket         = "wordpress-tfstate-zahra-48213"   # <- use YOUR exact bucket name
+    bucket         = "wordpress-tfstate-zahra-48213" # <- use YOUR exact bucket name
     key            = "wordpress-aws/terraform.tfstate"
     region         = "us-east-1"
-    dynamodb_table = "terraform-locks"                  # omit this line if you skipped 1B.2
+    dynamodb_table = "terraform-locks" # omit this line if you skipped 1B.2
     encrypt        = true
   }
 
@@ -35,7 +35,7 @@ resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
-  tags = { Name = "wordpress-vpc" }
+  tags                 = { Name = "wordpress-vpc" }
 }
 
 
@@ -51,7 +51,7 @@ resource "aws_subnet" "public" {
   cidr_block              = var.public_subnet_cidrs[count.index]
   availability_zone       = var.availability_zones[count.index]
   map_public_ip_on_launch = true
-  tags = { Name = "public-subnet-${count.index + 1}" }
+  tags                    = { Name = "public-subnet-${count.index + 1}" }
 }
 
 
@@ -60,7 +60,7 @@ resource "aws_subnet" "app" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = var.app_subnet_cidrs[count.index]
   availability_zone = var.availability_zones[count.index]
-  tags = { Name = "app-subnet-${count.index + 1}" }
+  tags              = { Name = "app-subnet-${count.index + 1}" }
 }
 
 
@@ -69,7 +69,7 @@ resource "aws_subnet" "db" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = var.db_subnet_cidrs[count.index]
   availability_zone = var.availability_zones[count.index]
-  tags = { Name = "db-subnet-${count.index + 1}" }
+  tags              = { Name = "db-subnet-${count.index + 1}" }
 }
 
 
@@ -157,7 +157,7 @@ resource "aws_security_group" "ec2_sg" {
   }
 
   ingress {
-    description = "SSH from trusted IP only — WHY: Task 2 explicitly forbids open SSH; this restricts management access to a specific known IP instead of the whole internet"
+    description = "SSH from trusted IP only "
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
@@ -215,10 +215,10 @@ resource "aws_db_instance" "wordpress" {
   password               = var.db_password
   db_subnet_group_name   = aws_db_subnet_group.wordpress.name
   vpc_security_group_ids = [aws_security_group.rds_sg.id]
-  publicly_accessible    = false 
-  skip_final_snapshot    = true  # ok for a lab; a real prod DB would keep a final snapshot
-  multi_az               = false 
-  tags = { Name = "wordpress-db" }
+  publicly_accessible    = false
+  skip_final_snapshot    = true # ok for a lab; a real prod DB would keep a final snapshot
+  multi_az               = false
+  tags                   = { Name = "wordpress-db" }
 }
 # ---------- COMPUTE ----------
 
@@ -239,16 +239,16 @@ resource "aws_launch_template" "wordpress" {
 
   tag_specifications {
     resource_type = "instance"
-    tags           = { Name = "wordpress-server" }
+    tags          = { Name = "wordpress-server" }
   }
 }
 
 resource "aws_autoscaling_group" "wordpress" {
   desired_capacity    = 2
-  min_size             = 2
-  max_size             = 4
-  vpc_zone_identifier  = aws_subnet.app[*].id
-  target_group_arns    = [aws_lb_target_group.wordpress.arn]
+  min_size            = 2
+  max_size            = 4
+  vpc_zone_identifier = aws_subnet.app[*].id
+  target_group_arns   = [aws_lb_target_group.wordpress.arn]
 
   launch_template {
     id      = aws_launch_template.wordpress.id
@@ -271,7 +271,7 @@ resource "aws_lb" "wordpress" {
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb_sg.id]
   subnets            = aws_subnet.public[*].id
-  tags = { Name = "wordpress-alb" }
+  tags               = { Name = "wordpress-alb" }
 }
 
 resource "aws_lb_target_group" "wordpress" {
