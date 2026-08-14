@@ -39,26 +39,9 @@ terraform-wordpress-aws/
 ├── LICENSE
 ├── main.tf                          # VPC, subnets, security groups, launch template, ASG, data sources
 ├── outputs.tf                       # alb_dns_name, rds_endpoint
-├── terraform.tfvars                 # local-only real values — NEVER committed (see Security Notes)
+├── terraform.tfvars                 # local-only real values — NEVER committed 
 └── variables.tf                     # all input variables
 ```
-
-## RDS & ALB: Built via AWS Console, Not Terraform
-
-Due to sandbox environment restrictions (KodeKloud), the RDS MySQL instance and Application Load Balancer were provisioned manually through the AWS Console rather than as Terraform resources, then wired back into this codebase using Terraform `data` sources:
-
-```hcl
-data "aws_db_instance" "wordpress" {
-  db_instance_identifier = "wordpress-db"
-}
-
-data "aws_lb_target_group" "wordpress" {
-  name = "wordpress-tg"
-}
-```
-
-Everything else — VPC, subnets, route tables, NAT Gateway, security groups, the launch template, and the Auto Scaling Group — is fully Terraform-managed. `data` blocks mean Terraform reads these two resources' current state but never creates, modifies, or destroys them; they must be deleted manually (see **Tear Down** below).
-
 ## State Management
 
 Terraform state is stored remotely in an S3 bucket with DynamoDB state locking, not locally. This keeps the state file — which can contain sensitive values — off individual machines and prevents two concurrent `apply` runs from corrupting it. `encryption.json` in this repo is the saved output of `aws s3api get-bucket-encryption`, confirming the state bucket enforces encryption at rest.
