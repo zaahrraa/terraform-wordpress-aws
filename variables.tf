@@ -29,7 +29,7 @@ variable "db_subnet_cidrs" {
 }
 
 variable "availability_zones" {
-  description = "Two AZs to spread resources across — WHY: if one AWS data center (AZ) has an outage, the other keeps serving traffic. This is what 'highly available' actually means in practice."
+  description = "Two AZs to spread resources across ."
   type        = list(string)
   default     = ["us-east-1a", "us-east-1b"]
 }
@@ -59,7 +59,7 @@ variable "db_username" {
 }
 
 variable "db_password" {
-  description = "Master password for RDS — set in terraform.tfvars, NEVER given a default here, so it can't accidentally ship with the code"
+  description = "Master password for RDS "
   type        = string
   sensitive   = true
 }

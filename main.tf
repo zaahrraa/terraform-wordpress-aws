@@ -195,3 +195,28 @@ resource "aws_security_group" "rds_sg" {
   }
   tags = { Name = "rds-sg" }
 }
+
+# ---------- DATABASE ----------
+
+resource "aws_db_subnet_group" "wordpress" {
+  name       = "wordpress-db-subnet-group"
+  subnet_ids = aws_subnet.db[*].id
+  tags       = { Name = "wordpress-db-subnet-group" }
+}
+
+resource "aws_db_instance" "wordpress" {
+  identifier             = "wordpress-db"
+  engine                 = "mysql"
+  engine_version         = "8.0"
+  instance_class         = var.db_instance_class
+  allocated_storage      = 20
+  db_name                = var.db_name
+  username               = var.db_username
+  password               = var.db_password
+  db_subnet_group_name   = aws_db_subnet_group.wordpress.name
+  vpc_security_group_ids = [aws_security_group.rds_sg.id]
+  publicly_accessible    = false 
+  skip_final_snapshot    = true  # ok for a lab; a real prod DB would keep a final snapshot
+  multi_az               = false 
+  tags = { Name = "wordpress-db" }
+}
