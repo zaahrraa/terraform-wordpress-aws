@@ -86,6 +86,3 @@ terraform destroy
 
 See [LICENSE](LICENSE).
 
-## What I Learned
-
-_Add 3–4 sentences here in your own words — e.g. why security groups are chained instead of sharing one group, why RDS was placed in its own subnet tier separate from EC2, why a NAT Gateway is required even though the app subnets are "private," and how the ALB + Auto Scaling Group combination removes the single point of failure this project set out to solve._
