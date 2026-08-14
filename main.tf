@@ -220,3 +220,46 @@ resource "aws_db_instance" "wordpress" {
   multi_az               = false 
   tags = { Name = "wordpress-db" }
 }
+# ---------- COMPUTE ----------
+
+resource "aws_launch_template" "wordpress" {
+  name_prefix   = "wordpress-lt-"
+  image_id      = data.aws_ami.ubuntu.id
+  instance_type = var.instance_type
+
+  vpc_security_group_ids = [aws_security_group.ec2_sg.id]
+
+
+  user_data = base64encode(templatefile("${path.module}/scripts/user_data.sh", {
+    db_host     = aws_db_instance.wordpress.address
+    db_name     = var.db_name
+    db_user     = var.db_username
+    db_password = var.db_password
+  }))
+
+  tag_specifications {
+    resource_type = "instance"
+    tags           = { Name = "wordpress-server" }
+  }
+}
+
+resource "aws_autoscaling_group" "wordpress" {
+  desired_capacity    = 2
+  min_size             = 2
+  max_size             = 4
+  vpc_zone_identifier  = aws_subnet.app[*].id
+  target_group_arns    = [aws_lb_target_group.wordpress.arn]
+
+  launch_template {
+    id      = aws_launch_template.wordpress.id
+    version = "$Latest"
+  }
+
+  tag {
+    key                 = "Name"
+    value               = "wordpress-asg-instance"
+    propagate_at_launch = true
+  }
+
+  depends_on = [aws_db_instance.wordpress]
+}
