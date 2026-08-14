@@ -26,7 +26,6 @@ Terraform · AWS (VPC, EC2, ALB, ASG, RDS, IAM, S3, DynamoDB) · Apache · PHP �
 terraform-wordpress-aws/
 ├── docs/
 │   └── architecture-diagram.png     # visual reference for the network layout above
-├── images/                          # supporting images referenced in docs
 ├── screenshots/                     # deployment evidence (see below)
 │   ├── 01-wordpress-front-page.png
 │   ├── 02-wordpress-admin-dashboard.png
