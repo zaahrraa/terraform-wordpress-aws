@@ -1,9 +1,9 @@
 terraform {
   backend "s3" {
-    bucket         = "wordpress-tfstate-zahra-48213" # <- use YOUR exact bucket name
+    bucket         = "wordpress-tfstate-zahra-48213" 
     key            = "wordpress-aws/terraform.tfstate"
     region         = "us-east-1"
-    dynamodb_table = "terraform-locks" # omit this line if you skipped 1B.2
+    dynamodb_table = "terraform-locks" 
     encrypt        = true
   }
 
